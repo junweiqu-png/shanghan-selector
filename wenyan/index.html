@@ -7,6 +7,11 @@
 #wenyan-book-promo a:focus-visible{outline:2px solid #216144;outline-offset:3px}
 #whole:not([hidden]) + #wenyan-book-promo{display:none}
 @media(max-width:720px){#wenyan-book-promo{margin-left:16px;margin-right:16px;align-items:flex-start;flex-direction:column;gap:3px}}
+/* Keep the reading card tall enough for the full sentence. */
+#stage > #single{height:auto;min-height:100%}
+#single > #card{flex:1 0 auto;min-width:0;min-height:0;overflow:visible}
+#card > .sentence,#card > .translation,#card > .taphelp{flex:0 0 auto;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:620px){#single > #card{justify-content:flex-start;padding:clamp(13px,3.7vw,21px) 16px}#card > .taphelp{margin-top:14px}}
 </style></head>
 <body><div id="app">
 <header><div class="brand"><b>文言拾句</b><small>一字一句，循序积累</small></div><div class="actions"><button id="choose">篇目 <span id="count">01 / 54</span></button><button id="mode" aria-label="切换逐句或整篇模式">整篇</button><button id="more">···</button></div></header>
