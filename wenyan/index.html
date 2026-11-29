@@ -1,5 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5ec"><title>文言拾句 - 初中文言文逐字翻译与练习</title><meta name="description" content="初中文言文原文、逐字释义、逐句翻译、趣味闯关与易错辨析。适合初中生自主学习。"><link rel="stylesheet" href="site-integration.css?build=20261121-owner1"><link rel="stylesheet" href="style.css?build=20261121-position-highlights1"><link rel="stylesheet" href="study-explorer.css?build=20261119-translations3"><link rel="stylesheet" href="study-editor.css?build=20261110-expand1"><link rel="stylesheet" href="translation-risks.css?build=20261121-risks1"><link rel="stylesheet" href="translation-mistakes.css?build=20261121-mistakes1"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5ec"><title>文言拾句 - 初中文言文逐字翻译与练习</title><meta name="description" content="初中文言文原文、逐字释义、逐句翻译、趣味闯关与易错辨析。适合初中生自主学习。"><link rel="stylesheet" href="site-integration.css?build=20261121-owner1"><link rel="stylesheet" href="style.css?build=20261121-position-highlights1"><link rel="stylesheet" href="study-explorer.css?build=20261119-translations3"><link rel="stylesheet" href="study-editor.css?build=20261110-expand1"><link rel="stylesheet" href="translation-risks.css?build=20261121-risks1"><link rel="stylesheet" href="translation-mistakes.css?build=20261121-mistakes1"><style>
+#wenyan-book-promo{max-width:688px;margin:14px auto 16px;padding:14px 16px;border:1px solid #dedfd4;border-radius:12px;background:#fffef9;color:#26372e;display:flex;align-items:center;justify-content:space-between;gap:14px;line-height:1.55}
+#wenyan-book-promo h2,#wenyan-book-promo p{margin:0}#wenyan-book-promo h2{font-size:16px}#wenyan-book-promo p{font-size:14px;color:#455d4e}
+#wenyan-book-promo .wenyan-book-promo-label{font-size:13px;margin-bottom:4px}
+#wenyan-book-promo a{color:#216144;display:inline-flex;align-items:center;min-height:44px;flex-shrink:0;text-underline-offset:3px}
+#wenyan-book-promo a:focus-visible{outline:2px solid #216144;outline-offset:3px}
+#whole:not([hidden]) + #wenyan-book-promo{display:none}
+@media(max-width:720px){#wenyan-book-promo{margin-left:16px;margin-right:16px;align-items:flex-start;flex-direction:column;gap:3px}}
+</style></head>
 <body><div id="app">
 <header><div class="brand"><b>文言拾句</b><small>一字一句，循序积累</small></div><div class="actions"><button id="choose">篇目 <span id="count">01 / 54</span></button><button id="mode" aria-label="切换逐句或整篇模式">整篇</button><button id="more">···</button></div></header>
 <main id="stage">
@@ -12,6 +20,7 @@
 <div class="readfoot"><button id="prev">↑ 上一句</button><span id="dots"></span><button id="next">下一句 ↓</button></div>
 </section>
 <section id="whole" class="whole" hidden><div class="wholehead"><div><span id="wholeLevel"></span><h1 id="wholeTitle"></h1><small id="wholeSource"></small></div><div class="whole-actions"><button id="chooseHighlightsWhole" type="button">选择虚线字</button><button id="hideAll">隐藏译文</button></div></div><div id="riskLegendWhole"></div><div id="wholeBody"></div><button id="lessonNotesWhole" type="button" class="mission-launch" hidden>背景与赏析</button><button id="missionLaunchWhole" type="button" class="mission-launch" hidden>🧩 趣味闯关 · 两道小题</button><div class="wholehint">每个汉字都能点击查义；也可点每句下方的“译文 ▾”按钮查看译文。</div><div class="wenyan-ad" data-wenyan-ad="afterReading" hidden></div></section>
+<aside id="wenyan-book-promo" class="wenyan-book-promo" aria-labelledby="wenyan-book-promo-title"><div><p class="wenyan-book-promo-label">家长选读 · 非付费推广</p><h2 id="wenyan-book-promo-title">《古文观止》（中华书局，上下册）</h2><p>读完课内篇目，想继续读古文，可以按题解、注释和译文做对照。站内课文照常免费使用。</p></div><a href="https://product.dangdang.com/23880991.html" target="_blank" rel="noopener noreferrer" aria-label="在当当查看《古文观止》图书详情（新窗口）">查看图书详情</a></aside>
 </main>
 <nav class="bottom"><button id="homeTab" class="active">诵读</button><button id="libraryTab">篇目</button><button id="reviewTab">积累</button><button id="practiceTab" type="button">练习</button><button id="settingsTab">我的</button></nav>
 <div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true"><div class="modalHead"><b id="modalTitle">篇目</b><button id="close" aria-label="关闭">✕</button></div><div id="modalContent"></div></div></div>
