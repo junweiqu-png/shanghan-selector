@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import {assertPublishedWorks,songTitles,hanCount} from "./published-baseline.mjs";
 
 const window={},context={window,document:{getElementById:()=>null,addEventListener:()=>{}},localStorage:{getItem:()=>null},location:{search:""},URLSearchParams};
 const page=fs.readFileSync("wenyan/index.html","utf8");
@@ -53,5 +54,8 @@ assert(man.filter(x=>x.code==="proper-name").length===2,"蔓成然 and 范蔓 mu
 const explorer=fs.readFileSync("wenyan/study-explorer.js","utf8");
 assert(!explorer.includes("readingHint")&&!explorer.includes("searchClassics"),"no raw hints or network dependency in student word cards");
 assert(page.includes('id="chooseHighlights"')&&page.includes('id="chooseHighlightsWhole"'));
-assert.equal(works.length,51);assert.equal(segments,320);assert.equal(glyphs,6446);
+assertPublishedWorks(works);
+assert.equal(segments,320+works.filter(w=>songTitles.includes(w.title)).reduce((n,w)=>n+w.lines.length,0));
+assert.equal(glyphs,6446+hanCount(works.filter(w=>songTitles.includes(w.title))));
 console.log(JSON.stringify({ok:true,works:works.length,translatedSegments:segments,explainedPositions:glyphs,relatedCards:examples,translatedClassicalExcerpts:man.length}));
+

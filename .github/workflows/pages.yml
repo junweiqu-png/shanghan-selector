@@ -137,6 +137,7 @@ jobs:
           node wenyan/scripts/test-origin-character-glosses.mjs
           node wenyan/scripts/test-candidate-readability.mjs
           node wenyan/scripts/test-complete-translations.mjs
+          node wenyan/scripts/test-song-additions.mjs
           node wenyan/scripts/test-related-learning.mjs
           node wenyan/scripts/test-reading-marks.mjs
           node wenyan/scripts/test-translation-mistakes.mjs
@@ -202,3 +203,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+

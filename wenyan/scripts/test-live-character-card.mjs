@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import {assertPublishedWorks} from "./published-baseline.mjs";
 const base="wenyan/";
 const win={};
 const document={getElementById:()=>null,addEventListener:()=>{}};
@@ -50,9 +51,9 @@ assert(nuclear,"核舟记 must remain in 51 work baseline");
 const completeChuShi=(win.WENYAN_DATA_4||[]).find(x=>x.title==="出师表");
 assert.equal(completeChuShi.lines.length,25,"full original text with per-line translations");
 const everyLesson=[...(win.WENYAN_DATA_1||[]),...(win.WENYAN_DATA_2||[]),...(win.WENYAN_DATA_3||[]),...(win.WENYAN_DATA_4||[])];
-assert.equal(everyLesson.length,51,"keep all previous lessons");
+assertPublishedWorks(everyLesson);
 const notTranslated=everyLesson.flatMap(w=>(w.lines||[]).flatMap(([ancient,modern],i)=>!String(ancient||"").trim()||!String(modern||"").trim()?[w.title+"#"+i]:[]));
-assert.equal(notTranslated.length,0,"all 51 lessons must have complete text and translation: "+notTranslated.slice(0,6));
+assert.equal(notTranslated.length,0,"all 54 lessons must have complete text and translation: "+notTranslated.slice(0,6));
 let chushiChecked=0;
 for(let lineIndex=completeChuShi.lines.length-1;lineIndex>=0;lineIndex--){
  const row=completeChuShi.lines[lineIndex];
@@ -180,4 +181,5 @@ const matched=await win.WENYAN_STUDY_EDITOR.searchClassics("卮");
 assert.equal(requests.length,2,"student lookup must fetch only manifest and one sharded index");
 assert(!requests.some(x=>x.includes("catalog.json")),"student lookup must not download full catalog");
 assert.equal(matched.length,1);
-console.log(JSON.stringify({ok:true,works:51,confirmedOriginalContexts:validated,examples:win.WENYAN_VERIFIED_BATCH10.words["卮"].examples.length,lookupRequests:requests,verified:debug.coverage("卮",{title:book.title,text:book.lines[0][0],offset:book.lines[0][0].indexOf("卮")})},null,2));
+console.log(JSON.stringify({ok:true,works:everyLesson.length,confirmedOriginalContexts:validated,examples:win.WENYAN_VERIFIED_BATCH10.words["卮"].examples.length,lookupRequests:requests,verified:debug.coverage("卮",{title:book.title,text:book.lines[0][0],offset:book.lines[0][0].indexOf("卮")})},null,2));
+

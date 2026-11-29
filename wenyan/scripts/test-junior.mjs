@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import {assertPublishedWorks} from "./published-baseline.mjs";
 const root=process.env.WENYAN_ROOT||"wenyan/";
 const win={},files=["data-basic.js","data-classic.js","data-extra.js","data-junior.js","data-junior-batch2a.js","data-junior-batch2b.js","data-junior-batch2c.js","data-chushi-full.js",
  "study-junior-glosses.js","junior-curriculum.js"];
@@ -10,12 +11,12 @@ const old=[...(win.WENYAN_DATA_1||[]),...(win.WENYAN_DATA_2||[]),...(win.WENYAN_
  newWorks=win.WENYAN_DATA_4||[],works=[...old,...newWorks],guide=win.WENYAN_JUNIOR_GUIDE?.items||{};
 const han=s=>(String(s).match(/\p{Script=Han}/gu)||[]);
 assert.equal(old.length,26,"original set should be preserved");
-assert.equal(newWorks.length,25,"expected 10 baseline junior texts plus 15 graded additions");
-assert.equal(works.length,51,"expected 51 main published texts");
+assert.equal(newWorks.length,28,"10 baseline junior texts, 15 graded additions and three Song works");
+assertPublishedWorks(works);
 assert.equal(new Set(works.map(x=>x.title)).size,works.length,"no duplicate main titles");
 const baselineTitles=["智子疑邻","狐假虎威","鹬蚌相争","三峡","黔之驴","湖心亭看雪","河中石兽","曹刿论战","邹忌讽齐王纳谏","桃花源记"];
 assert.equal(JSON.stringify(newWorks.slice(0,10).map(x=>x.title)),JSON.stringify(baselineTitles),"the original 10 lessons must not change order");
-const added=newWorks.slice(10);
+const added=newWorks.slice(10,25);
 assert.equal(added.length,15,"second batch must add exactly 15 works");
 const expectedTiers=[...Array(6).fill("初一"),...Array(5).fill("初二"),...Array(4).fill("初三")];
 assert.equal(JSON.stringify(added.map(w=>w.level.split("·")[0])),JSON.stringify(expectedTiers),"new 15 lessons must progress from easy to hard");
@@ -56,7 +57,7 @@ for(const w of newWorks){
  }
 }
 assert.deepEqual([...grades].sort(),["初一","初三","初二"].sort());
-assert.equal(missions,50);
+assert.equal(missions,56);
 const oldBody=old.flatMap(w=>w.lines.flatMap(line=>han(line[0])));
 const actualBody=new Set([...oldBody,...bodyChars]);
 const terms=new Set(works.flatMap(w=>(w.terms||[]).flatMap(t=>han(t[0]))));
@@ -99,3 +100,4 @@ console.log(JSON.stringify({ok:true,publishedWorks:works.length,addedStories:new
  juniorGrades:[...grades],newStoryBodyCharacters:newBodyOccurrences,
  bodyUniqueCharacters:actualBody.size,selectedAnnotatedCharacters:terms.size,
  newCuratedCharacters:Object.keys(glosses).length,grammarGuides:Object.keys(guide).length,missions}));
+

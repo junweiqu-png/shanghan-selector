@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import path from "node:path";
+import {assertPublishedWorks} from "./published-baseline.mjs";
 import {loadLinkedAudit,workCoverage} from "./load-linked-audit.mjs";
 const root=process.env.WENYAN_ROOT||"wenyan/",win={};
 const files=["data-basic.js","data-classic.js","data-extra.js","data-junior.js","data-junior-batch2a.js","data-junior-batch2b.js","data-junior-batch2c.js","data-chushi-full.js",
@@ -107,7 +108,8 @@ const summary={
  strictRule:"分母只计已发布文章正文中的汉字；“重点字”是正文内人为注释子集。每个正文篇目至少一个原字义项来源、跨篇有译注五篇且同义两篇，方称达到本阶段规则。阅读水平与中考题型仍须单独评测。",
  scopeNote:"非全国统一中考考纲，不能把新增10篇或本统计等同初中全部考试要求"
 };
-if(works.length!==51||letters.length<=231||!letters.includes("辩")||!letters.includes("斗"))throw Error("main-text-only coverage regression");
+assertPublishedWorks(works);
+if(letters.length<=231||!letters.includes("辩")||!letters.includes("斗"))throw Error("main-text-only coverage regression");
 if(summary.priorityCharacters>summary.bodyUniqueCharacters||summary.bodyOccurrences<summary.bodyUniqueCharacters)throw Error("wrong denominator");
 if(summary.dictionaryReferenceCovered!==letters.length||summary.dictionaryReferenceMissing.length)throw Error("dictionary reference must cover all 1302 published Han glyphs without pretending source-word verification");
 const perWork=works.map(w=>{
@@ -122,3 +124,4 @@ const output={summary,characters,uses,perWork};
 const dest=process.env.WENYAN_CHARACTER_AUDIT_DEST||"dist/wenyan/evidence/character-coverage-report.json";
 fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(output,null,2),"utf8");
 console.log(JSON.stringify(summary));
+

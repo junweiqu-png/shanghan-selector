@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import {assertPublishedWorks,baselineWorks,hanCount} from "./published-baseline.mjs";
 const win={},page=fs.readFileSync("wenyan/index.html","utf8");
 for(const file of [...page.matchAll(/<script src="([^"?]+)/g)].map(x=>x[1]).filter(x=>!["app.js","study-editor.js","study-explorer.js"].includes(x)))
  vm.runInNewContext(fs.readFileSync("wenyan/"+file,"utf8"),{window:win},{filename:file});
@@ -48,7 +49,9 @@ for(const work of works){
  assert.deepEqual(inputs.map(i=>[i.value,i.char]),expected,"a body glyph disappeared or moved in "+work.title);
  totalSelectable+=inputs.length;
 }
-assert.equal(totalSelectable,6446);
+assertPublishedWorks(works);
+assert.equal(hanCount(baselineWorks(works)),6446);
+assert.equal(totalSelectable,hanCount(works));
 const wolf=works.find(w=>w.title==="狼");sandbox.testWork=wolf;
 highlights[wolf.title]=["狼"];
 vm.runInContext("chooseHighlights(testWork.title)",sandbox);
@@ -73,3 +76,4 @@ const html=vm.runInContext("marked(text,testWork,lineIndex)",sandbox);
 assert(new RegExp('class="token keychar[^\"]*"[^>]*data-term="狼"[^>]*data-study-offset="'+offset+'"').test(html));
 assert.equal((html.match(/\bkeychar\b/g)||[]).length,1);
 console.log(JSON.stringify({ok:true,works:works.length,allBodyPositionsSelectable:totalSelectable,wolfPositions:202,distinctWolfGlyphs:123,independentRepeatedGlyphs:true,legacyMigration:true,contextualRiskColors:true}));
+

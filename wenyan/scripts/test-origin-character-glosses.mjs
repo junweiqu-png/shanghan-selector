@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import {assertPublishedWorks,baselineWorks} from "./published-baseline.mjs";
 const win={};const dirs="wenyan/";
 for(const f of [...fs.readFileSync("wenyan/index.html","utf8").matchAll(/<script src="([^"?]+)/g)].map(x=>x[1]).filter(x=>!["app.js","study-editor.js","study-explorer.js","pinyin.js"].includes(x)))
  vm.runInNewContext(fs.readFileSync(dirs+f,"utf8"),{window:win},{filename:f});
@@ -8,7 +9,8 @@ const works=[...(win.WENYAN_DATA_1||[]),...(win.WENYAN_DATA_2||[]),...(win.WENYA
 const curated=win.WENYAN_LESSON_CHARACTER_GLOSSES;
 const allChars=new Set(works.flatMap(w=>w.lines.flatMap(line=>[...line[0]].filter(c=>/\p{Script=Han}/u.test(c)))));
 const dictionary=win.WENYAN_REFERENCE_DICTIONARY;
-assert.equal(allChars.size,1378,"published body must include all 76 newly introduced characters from full 出师表");
+assertPublishedWorks(works);
+assert.equal(new Set(baselineWorks(works).flatMap(w=>w.lines.flatMap(line=>[...line[0]].filter(c=>/\p{Script=Han}/u.test(c))))).size,1378,"preserve all existing original-body characters, including full 出师表");
 assert(dictionary?.source?.includes("chinese-dictionary")&&dictionary.license==="MIT");
 for(const c of allChars)assert(dictionary.words[c]?.s?.length,"every original-body glyph must have a clearly labeled dictionary reference: "+c);
 let checked=0,missing=[];
@@ -48,3 +50,4 @@ assert(explore.includes("WENYAN_LESSON_CHARACTER_GLOSSES")&&explore.includes("WE
 assert(explore.includes("WENYAN_REFERENCE_DICTIONARY")&&explore.includes("字典释义"),"dictionary meanings cannot substitute verified contextual senses");
 assert(page.includes("study-reference-dictionary.js"),"offline reference must load");
 console.log(JSON.stringify({ok:true,publishedWorks:works.length,checkedCharacters:checked,lessons:curated.lessonTitles,contextMissing:missing.length,diameterExamples:win.WENYAN_VERIFIED_BATCH12.words["径"].examples.length}));
+

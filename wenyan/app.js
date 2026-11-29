@@ -90,9 +90,15 @@ function refreshRiskColors(){
 }
 window.WENYAN_READER_MARKS={refresh:refreshRiskColors};
 function translationMarkup(w,row){return escape(row[1])+(window.WENYAN_TRANSLATION_MISTAKES?.sentenceHTML(w.title,row[0])||"");}
+function openLessonNotes(){
+ const w=work(),notes=(w.notes||[]).filter(note=>typeof note==="string"&&note.trim());
+ if(!notes.length)return;
+ modal(w.title+" · 背景与赏析",notes.map(note=>'<p class="help">'+escape(note)+'</p>').join(""));
+}
 function setNav(active){document.querySelectorAll(".bottom button").forEach(b=>b.classList.remove("active"));$(active).classList.add("active");}
 function render(){
  const w=work(),row=line();visited.add(w.title);save();
+ for(const id of ["lessonNotes","lessonNotesWhole"]){const button=$(id);if(button)button.hidden=!(w.notes?.some(note=>typeof note==="string"&&note.trim()));}
  for(const id of ["riskLegendSingle","riskLegendWhole"]){const node=$(id);if(node)node.innerHTML=window.WENYAN_TRANSLATION_RISKS?.legend()||"";}
  $("count").textContent=String(wi+1).padStart(2,"0")+" / "+works().length;
  $("mode").textContent=whole?"逐句":"整篇";
@@ -247,6 +253,7 @@ $("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
  $("showTranslation").onclick=()=>{show=!show;save();render()};
  $("missionLaunch").onclick=()=>openMission();
  $("missionLaunchWhole").onclick=()=>openMission();
+ for(const id of ["lessonNotes","lessonNotesWhole"]){const button=$(id);if(button)button.onclick=openLessonNotes;}
 $("choose").onclick=list;$("mode").onclick=()=>{whole=!whole;save();render();};$("more").onclick=settings;
 $("homeTab").onclick=()=>{close();render()};$("libraryTab").onclick=list;$("reviewTab").onclick=review;$("practiceTab").onclick=()=>{location.href="practice.html";};$("settingsTab").onclick=settings;
 $("close").onclick=close;$("overlay").onclick=e=>{if(e.target===$("overlay"))close();};
@@ -257,3 +264,4 @@ const requestedView=new URLSearchParams(location.search).get("view");
 if(requestedView==="library")list();else if(requestedView==="review")review();else render();
 window.WENYAN_SITE?.mountAds(document);
 })();
+

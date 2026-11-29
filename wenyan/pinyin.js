@@ -42,6 +42,20 @@
  const poly=new Set(["不","期","舍","汤","知","为","与","好","缴","差","折","数","度","省","乐","处","行"]);
  function pick(text,index,work){
   const ch=text[index];if(!ch||!/^[\u3400-\u9fff]$/.test(ch))return "";
+  // A lesson may give different readings to the same character in different phrases.
+  for(const context of work?.rubyContexts||[]){
+   if(context.char!==ch||!context.text||!context.reading)continue;
+   let start=text.indexOf(context.text);
+   while(start>=0){
+    let at=context.text.indexOf(ch),occurrence=0;
+    while(at>=0){
+     occurrence++;
+     if(index===start+at&&(!context.occurrence||context.occurrence===occurrence))return context.reading;
+     at=context.text.indexOf(ch,at+1);
+    }
+    start=text.indexOf(context.text,start+1);
+   }
+  }
   for(const [phrase,target,reading] of phrases){
    let start=text.indexOf(phrase);
    while(start>=0){
@@ -63,3 +77,4 @@
  function annotate(text,work){return [...String(text)].map((ch,i)=>span(text,i,work)).join("");}
  window.WENYAN_PINYIN={pick,span,annotate};
 })();
+
