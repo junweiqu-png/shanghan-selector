@@ -108,7 +108,7 @@ function render(){
  $("progress").textContent="第 "+(si+1)+" / "+w.lines.length+" 句";
  $("sentence").dataset.plain=row[0];$("sentence").innerHTML=marked(row[0],w,si);
  $("translation").innerHTML=translationMarkup(w,row);$("translation").hidden=!show;
- $("tapHelp").textContent="点击汉字查义 · 点下方按钮看译文 · 上滑下一句";
+ $("tapHelp").textContent="点汉字查字义，点卡片空白看整句";
  $("showTranslation").textContent=show?"▾ 收起这句译文":"▸ 查看这句译文";
  $("showTranslation").setAttribute("aria-expanded",String(show));
  $("grammarRow").innerHTML=[...new Set([...(row[2]?[row[2]]:[]),...(window.WENYAN_STUDY_EDITOR?.grammarForText(row[0])||[])])].map(g=>'<button data-pattern="'+escape(g)+'">'+escape(g)+" · 学句式 ↗</button>").join("");
@@ -243,7 +243,7 @@ function settings(){
  root.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{if(!confirm("确定删除这篇自定义文章？"))return;custom.splice(Number(b.dataset.remove),1);wi=Math.min(wi,works().length-1);si=0;save();settings();});
  });
 }
-$("card").addEventListener("click",e=>{if(e.target.closest(".token"))return;show=!show;render();});
+$("card").addEventListener("click",e=>{if(e.target.closest(".token, button"))return;show=!show;render();});
 $("card").addEventListener("keydown",e=>{if(e.target!==$("card"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();show=!show;render();}});
 let start=null;
 $("card").addEventListener("touchstart",e=>{start={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};},{passive:true});
