@@ -62,7 +62,11 @@ assert(index.includes("study-verified-characters.js"));
 assert(reader.includes("for(const ch of text)")&&reader.includes("data-study-offset"));
 assert(reader.includes("const dict=(w.terms||[]).find(t=>t[0]===term);"));
 assert(!reader.includes("t[0].includes(term)")&&!reader.includes("t[0].includes(b.dataset.term)"));
-assert(reader.includes("单字标注（每行：字 | 类型 | 字义）"));
+const editor=fs.readFileSync(root+"study-editor.js","utf8");
+assert(!/showAdd|id="addWork"|id="add"|id="import"|type="file"/.test(reader),"reader must not expose public article or backup input");
+assert(!/id="importStudy"|type="file"/.test(editor),"annotation editor must not expose a file input");
+assert(reader.includes('id="export"')&&editor.includes('id="exportStudy"'),"preserve existing data exports");
+assert(reader.includes("Array.isArray(stored.custom)?stored.custom:[]")&&reader.includes("let works=()=>[...base,...custom]"),"preserve existing locally saved articles");
 assert(!reader.includes("词语标注"));
 
 assert(explorer.includes("function createWordRows("));
