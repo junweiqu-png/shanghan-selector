@@ -119,7 +119,7 @@ function start(existing=null){
  '<p id="editError" class="study-caution" hidden></p>'+
  '<div id="studyCandidates"></div>'+
  '<div class="sectionLabel">我的词句积累</div><div id="studySaved"></div>'+
- '<div class="row"><button id="exportStudy">导出词句注释</button><label class="study-import-button">导入注释 JSON <input id="importStudy" type="file" accept=".json,application/json"></label></div></div>';
+ '<div class="row"><button id="exportStudy">导出词句注释</button></div></div>';
  $("modalTitle").textContent="补充文言知识";
  $("modalContent").innerHTML=html;
  $("overlay").hidden=false;
@@ -159,14 +159,6 @@ function wire(){
  $("exportStudy").onclick=()=>{
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="文言拾句-自建词句-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
- };
- $("importStudy").onchange=async ev=>{
-  try{
-   const file=ev.target.files?.[0];if(!file||file.size>1500000)throw Error("文件不得大于1.5MB");
-   const json=JSON.parse(await file.text());if(json.version!==1||!json.words||!json.grammar)throw Error("不是有效的词句注释文件");
-   if(!confirm("导入将覆盖当前自建词义、句式记录，是否继续？"))return;
-   localStorage.setItem(KEY,JSON.stringify(json));location.reload();
-  }catch(e){error("导入失败："+e.message)}
  };
  showSaved();
 }

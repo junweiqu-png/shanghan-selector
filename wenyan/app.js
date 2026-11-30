@@ -130,7 +130,7 @@ function select(i){wi=i;si=0;show=false;whole=false;close();render();}
 function modal(title,html,after){$("modalTitle").textContent=title;$("modalContent").innerHTML=html;$("overlay").hidden=false;if(after)after($("modalContent"));}
 function close(){$("overlay").hidden=true;}
 function list(){
- let html='<p class="notice">先挑一个有趣的问题，再读原文寻找证据；难度逐级提升，课本篇目与趣味拓展分开标识。</p><input id="searchWork" class="search" placeholder="搜索篇目、正文或出处"><select id="gradeFilter" class="search" aria-label="按年级筛选"><option value="">全部难度</option><option value="初一">初一起步</option><option value="初二">初二进阶</option><option value="初三">初三挑战</option></select><div id="workItems"></div><div class="wenyan-ad" data-wenyan-ad="library" hidden></div><button id="addWork" class="item">＋ 手动新增文章</button>';
+ let html='<p class="notice">先挑一个有趣的问题，再读原文寻找证据；难度逐级提升，课本篇目与趣味拓展分开标识。</p><input id="searchWork" class="search" placeholder="搜索篇目、正文或出处"><select id="gradeFilter" class="search" aria-label="按年级筛选"><option value="">全部难度</option><option value="初一">初一起步</option><option value="初二">初二进阶</option><option value="初三">初三挑战</option></select><div id="workItems"></div><div class="wenyan-ad" data-wenyan-ad="library" hidden></div>';
  modal("选择篇目",html,root=>{
  window.WENYAN_SITE?.mountAds(root);
  const renderList=(q="")=>{
@@ -148,7 +148,7 @@ function list(){
    }).join("")||'<p class="notice">本筛选暂无篇目，试试其他年级或清空搜索。</p>';
   $("workItems").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>select(Number(b.dataset.i)));
  };
- $("searchWork").oninput=e=>renderList(e.target.value.trim());$("gradeFilter").onchange=()=>renderList($("searchWork").value.trim());$("addWork").onclick=showAdd;renderList();
+ $("searchWork").oninput=e=>renderList(e.target.value.trim());$("gradeFilter").onchange=()=>renderList($("searchWork").value.trim());renderList();
  });
 }
 function allEvidence(predicate){const out=[];for(let i=0;i<works().length;i++){const w=works()[i];w.lines.forEach((l,j)=>{if(predicate(l,w))out.push({w,i,j,l});});}return out;}
@@ -192,7 +192,7 @@ function openTerm(term,w){
  '<div class="sectionLabel">全站释义 · '+definitions.length+' 条</div>'+
  (definitions.map(x=>'<div class="evidence"><b>'+escape(x.w.title)+'</b><details class="study-reveal study-answer"><summary>查看字义</summary>'+escape(x.t[1])+'：'+escape(x.t[2])+'</details></div>').join("")||'')+
  '<div class="sectionLabel">跨篇原文应用 · '+examples.length+' 句</div>'+
- '<p class="help">以下是目前收录古文的原文命中，不代表每个例句中的字义都相同。例句不够时可以添加更多古文，不能自动虚构。</p>'+
+ '<p class="help">以下是目前收录古文的原文命中，不代表每个例句中的字义都相同。例句不够时不自动补造。</p>'+
  (examples.length?evidenceMarkup(examples):'<p>暂无命中。</p>');
  modal("字义 · 单字用法 · 跨篇例句",html,root=>{$("markWord").onclick=()=>{if(learned.has(term))learned.delete(term);else learned.add(term);save();$("markWord").textContent=learned.has(term)?"✓ 已掌握":"标记为已掌握";};bindEvidence(root);});
 }
@@ -213,33 +213,16 @@ function review(){
  $("patterns").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>openPattern(b.dataset.p));$("studyEditReview").onclick=()=>window.WENYAN_STUDY_EDITOR?.open();
  });
 }
-function showAdd(){
- modal("新增古文 · 手工录入",'<p class="notice">逐句一行，原文和翻译用“ || ”分隔；也可以只填原文，之后再补译。填写保存后仅存于当前浏览器。建议保留出处和版本信息，不把未核查内容标作权威资料。</p>'+
- '<div class="form"><label>标题 *</label><input id="newTitle" placeholder="例如：新篇目"><label>出处 / 版本</label><input id="newSource" placeholder="例如：《世说新语·言语》"><label>分类</label><select id="newLevel"><option>基础语感</option><option>经典积累</option><option>我的文章</option></select>'+
- '<label>每句原文 || 译文（每行一组） *</label><textarea id="newLines" placeholder="原文第一句。 || 第一句译文。\n原文第二句。 || 第二句译文。"></textarea>'+
- '<label>单字标注（每行：字 | 类型 | 字义）</label><textarea id="newTerms" placeholder="之 | 虚字 | 代词，指代前文事物"></textarea><button id="saveNew">保存文章并开始背诵</button><div id="formError" class="danger"></div></div>',root=>{
- $("saveNew").onclick=()=>{
- const title=$("newTitle").value.trim(),raw=$("newLines").value.trim();if(!title||!raw){$("formError").textContent="标题和原文不能为空";return;}
- const lines=raw.split(/\n+/).map(s=>{let v=s.split(/\s*\|\|\s*/);return [(v[0]||"").trim(),(v.slice(1).join(" || ")||"").trim(),""]}).filter(x=>x[0]);
- if(!lines.length){$("formError").textContent="请至少输入一句原文";return;}
- const termRows=$("newTerms").value.split(/\n+/).map(s=>s.split("|").map(v=>v.trim())).filter(t=>t.some(Boolean));
- if(termRows.some(t=>t.length!==3||[...t[0]].length!==1||!hanCharacter(t[0]))){$("formError").textContent="单字标注每行只能填写一个汉字；多字表达请拆成多个单字分别标注。";return;}
- const terms=termRows;
- custom.push({title,source:$("newSource").value.trim()||"个人导入（待核查）",level:$("newLevel").value,lines,terms,ruby:{},hint:""});wi=works().length-1;si=0;whole=false;show=false;save();close();render();
- };});
-}
 function settings(){
- const html='<p class="notice">学习数据、手动添加的文章仅保存在当前浏览器的 localStorage。清理网站数据、换手机、换浏览器可能导致丢失。建议定期导出备份。</p>'+
- '<div class="row"><a class="pill" href="coverage.html" target="_blank" rel="noopener noreferrer">查看所有课内单字校译进度 ↗</a></div><div class="sectionLabel">数据管理</div><div class="row"><button id="add">＋ 新增文章</button><button id="studyEditSettings">＋ 单字释义／句式</button><button id="export">导出全部数据</button></div>'+
- '<label class="item" style="cursor:pointer">导入备份 JSON（将替换当前数据）<input id="import" type="file" accept="application/json,.json" style="display:block;margin-top:9px"></label>'+
+ const html='<p class="notice">学习进度和已有自定义文章仅保存在当前浏览器。清理网站数据、换手机、换浏览器可能导致丢失。建议定期导出备份。</p>'+
+ '<div class="row"><a class="pill" href="coverage.html" target="_blank" rel="noopener noreferrer">查看所有课内单字校译进度 ↗</a></div><div class="sectionLabel">数据管理</div><div class="row"><button id="studyEditSettings">＋ 单字释义／句式</button><button id="export">导出全部数据</button></div>'+
  '<div class="sectionLabel">我的文章</div>'+(custom.length?custom.map((w,i)=>'<div class="item"><b>'+escape(w.title)+'</b><small>'+w.lines.length+'句　<button data-remove="'+i+'">删除此自定义篇目</button></small></div>').join(""):'<p class="help">暂无自定义文章。</p>')+
  '<div class="sectionLabel">使用说明</div><p class="help">逐句模式：上滑下一句，下滑上一句；轻点正文空白区域展开译文；点带点线的实词、虚词可看本句释义及跨篇古文；点句式标签查其他古文中的应用。整篇模式可逐句点开译文。学习状态自动保存。</p>'+
  '<p class="help">内置篇目、注释与例句为首版学习底稿，尚非经过出版社审定的权威教材。遇到古籍版本差异，以教材指定版本为准。</p>'+(window.WENYAN_SITE?.adsSettingsHTML()||'')+'<p class="help"><a href="privacy.html" target="_blank" rel="noopener noreferrer">隐私与网站运营统计说明 ↗</a></p>';
- modal("我的 · 添加与备份",html,root=>{
+ modal("我的 · 学习数据",html,root=>{
  window.WENYAN_SITE?.bindAdSettings(root);
- $("add").onclick=showAdd;$("studyEditSettings").onclick=()=>window.WENYAN_STUDY_EDITOR?.open();
+ $("studyEditSettings").onclick=()=>window.WENYAN_STUDY_EDITOR?.open();
  $("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:1,data:stored={custom,wi,si,whole,show,visited:[...visited],learned:[...learned],completions:[...completions],missionDone:[...missionDone]},highlights,study:window.WENYAN_STUDY_EDITOR?.data()||null},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="文言拾句-学习备份-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);};
- $("import").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(data.version!==1||!data.data||!Array.isArray(data.data.custom))throw Error("文件格式不正确");if(!confirm("导入将替换当前学习进度与自定义篇目，确认继续？"))return;localStorage.setItem(KEY,JSON.stringify(data.data));if(data.highlights&&typeof data.highlights==="object"&&!Array.isArray(data.highlights))localStorage.setItem(MARK_KEY,JSON.stringify(data.highlights));if(data.study?.version===1&&data.study.words&&data.study.grammar)localStorage.setItem("wenyan-recall-study-v1",JSON.stringify(data.study));location.reload();}catch(err){alert("导入失败："+err.message)}};
  root.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{if(!confirm("确定删除这篇自定义文章？"))return;custom.splice(Number(b.dataset.remove),1);wi=Math.min(wi,works().length-1);si=0;save();settings();});
  });
 }
