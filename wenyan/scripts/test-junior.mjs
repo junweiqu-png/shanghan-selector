@@ -89,8 +89,35 @@ const index=fs.readFileSync(root+"index.html","utf8"),app=fs.readFileSync(root+"
 for(const item of ["data-junior.js","data-junior-batch2a.js","data-junior-batch2b.js","data-junior-batch2c.js","data-chushi-full.js","study-junior-glosses.js","junior-curriculum.js","missionLaunch","missionLaunchWhole"])assert(index.includes(item));
 for(const item of ["new Set()","missionDone","function openMission(","gradeFilter","data-mission-choice","w.lines||[]"])assert(app.includes(item));
 assert(explorer.includes("WENYAN_DATA_4")&&explorer.includes("WENYAN_JUNIOR_GLOSSES")&&explorer.includes("function discoveryGuide("));
-assert(app.includes('addEventListener("touchend"')&&!app.includes('if(!start||e.target.closest(".token"))'),
- "swiping a Chinese character must still turn pages, not cancel the touch gesture");
+{
+ const nodes=new Map();
+ const get=id=>{
+  if(!nodes.has(id))nodes.set(id,{hidden:id==="overlay",dataset:{},classList:{add(){},remove(){}},handlers:{},
+   querySelectorAll:()=>[],setAttribute(){},addEventListener(type,fn){this.handlers[type]=fn;}});
+  return nodes.get(id);
+ };
+ vm.runInNewContext(app,{
+  document:{getElementById:get,querySelectorAll:()=>[],addEventListener(){}},
+  window:{WENYAN_DATA_1:[{title:"测试篇目",lines:[["第一句","译文一"],["第二句","译文二"]]}],addEventListener(){}},
+  localStorage:{getItem:()=>null,setItem(){}},location:{search:""},URLSearchParams,console
+ });
+ const card=get("card"),token={closest:()=>true};
+ const swipe=delta=>{
+  let canceled=false;
+  card.handlers.touchstart?.({target:token,touches:[{clientX:50,clientY:150}]});
+  card.handlers.touchend?.({target:token,changedTouches:[{clientX:50,clientY:150+delta}],preventDefault(){canceled=true;}});
+  assert(!canceled,"vertical swipe must not cancel native scrolling");
+ };
+ const sentence=()=>get("sentence").dataset.plain;
+ swipe(-100);
+ assert.equal(sentence(),"第一句","upward swipe must not change the sentence");
+ get("next").onclick();
+ assert.equal(sentence(),"第二句","next button should advance one sentence");
+ swipe(100);
+ assert.equal(sentence(),"第二句","downward swipe must not change the sentence");
+ get("prev").onclick();
+ assert.equal(sentence(),"第一句","previous button should go back one sentence");
+}
 assert(index.includes('id="showTranslation"')&&app.includes('class="reveal-line"'),
  "full-character clickable text needs explicit translation controls");
 assert(coverage.includes("正文单字")&&coverage.includes("bodyUniqueCharacters")&&coverage.includes("priorityCharacters"));
