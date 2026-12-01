@@ -217,7 +217,7 @@ function settings(){
  const html='<p class="notice">学习进度和已有自定义文章仅保存在当前浏览器。清理网站数据、换手机、换浏览器可能导致丢失。建议定期导出备份。</p>'+
  '<div class="row"><a class="pill" href="coverage.html" target="_blank" rel="noopener noreferrer">查看所有课内单字校译进度 ↗</a></div><div class="sectionLabel">数据管理</div><div class="row"><button id="studyEditSettings">＋ 单字释义／句式</button><button id="export">导出全部数据</button></div>'+
  '<div class="sectionLabel">我的文章</div>'+(custom.length?custom.map((w,i)=>'<div class="item"><b>'+escape(w.title)+'</b><small>'+w.lines.length+'句　<button data-remove="'+i+'">删除此自定义篇目</button></small></div>').join(""):'<p class="help">暂无自定义文章。</p>')+
- '<div class="sectionLabel">使用说明</div><p class="help">逐句模式：上滑下一句，下滑上一句；轻点正文空白区域展开译文；点带点线的实词、虚词可看本句释义及跨篇古文；点句式标签查其他古文中的应用。整篇模式可逐句点开译文。学习状态自动保存。</p>'+
+ '<div class="sectionLabel">使用说明</div><p class="help">逐句模式：点击卡片下方的“上一句”或“下一句”切换；上下滑动只滚动页面；轻点正文空白区域展开译文；点带点线的实词、虚词可看本句释义及跨篇古文；点句式标签查其他古文中的应用。整篇模式可逐句点开译文。学习状态自动保存。</p>'+
  '<p class="help">内置篇目、注释与例句为首版学习底稿，尚非经过出版社审定的权威教材。遇到古籍版本差异，以教材指定版本为准。</p>'+(window.WENYAN_SITE?.adsSettingsHTML()||'')+'<p class="help"><a href="privacy.html" target="_blank" rel="noopener noreferrer">隐私与网站运营统计说明 ↗</a></p>';
  modal("我的 · 学习数据",html,root=>{
  window.WENYAN_SITE?.bindAdSettings(root);
@@ -228,9 +228,6 @@ function settings(){
 }
 $("card").addEventListener("click",e=>{if(e.target.closest(".token, button"))return;show=!show;render();});
 $("card").addEventListener("keydown",e=>{if(e.target!==$("card"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();show=!show;render();}});
-let start=null;
-$("card").addEventListener("touchstart",e=>{start={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};},{passive:true});
-$("card").addEventListener("touchend",e=>{if(!start){return;}const delta=e.changedTouches[0].clientY-start.y,h=Math.abs(e.changedTouches[0].clientX-start.x);if(Math.abs(delta)>65&&Math.abs(delta)>h*1.2){e.preventDefault();move(delta<0?1:-1);}start=null;},{passive:false});
 document.addEventListener("keydown",e=>{if($("overlay").hidden&& !whole && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){if(e.key==="ArrowDown"){e.preventDefault();move(1)}if(e.key==="ArrowUp"){e.preventDefault();move(-1)}}if(e.key==="Escape")close();});
 $("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
  $("showTranslation").onclick=()=>{show=!show;save();render()};
