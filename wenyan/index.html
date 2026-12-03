@@ -12,7 +12,7 @@
 #single > #card{flex:1 0 auto;min-width:0;min-height:0;overflow:visible}
 #card > .sentence,#card > .translation,#card > .taphelp{flex:0 0 auto;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:620px){#single > #card{justify-content:flex-start;padding:clamp(13px,3.7vw,21px) 16px}#card > .taphelp{margin-top:14px}}
-/* Sentence navigation stays immediately below the reading card. */
+/* Sentence navigation stays immediately above the reading card. */
 #single > .readfoot{margin-top:0;padding-top:0;padding-bottom:10px;gap:8px}
 #single > .readfoot button{min-height:44px;white-space:nowrap}
 #card > #showTranslation{min-height:44px;width:100%;max-width:410px;margin:14px auto 4px;flex:0 0 auto}
@@ -26,8 +26,8 @@
 <div class="readtop"><span id="level">基础语感</span><span id="progress">第 1 / 5 句</span></div>
 <h1 id="title">咏雪</h1><div id="source" class="source">《世说新语·言语》</div>
 <div id="riskLegendSingle"></div>
-<div class="card" id="card" role="group" aria-label="原文与译文"><div id="sentence" class="sentence">谢太傅寒雪日内集，与儿女讲论文义。</div><button id="showTranslation" type="button" class="translation-launch" aria-expanded="false" aria-controls="translation">▸ 查看这句译文</button><div id="translation" class="translation" hidden>谢太傅在寒冷的雪天召集家人，和子侄辈谈论文章的义理。</div><div id="tapHelp" class="taphelp">点汉字查字义，点卡片空白看整句</div></div>
 <div class="readfoot"><button id="prev">↑ 上一句</button><span id="dots"></span><button id="next">下一句 ↓</button></div>
+<div class="card" id="card" role="group" aria-label="原文与译文"><div id="sentence" class="sentence">谢太傅寒雪日内集，与儿女讲论文义。</div><button id="showTranslation" type="button" class="translation-launch" aria-expanded="false" aria-controls="translation">▸ 查看这句译文</button><div id="translation" class="translation" hidden>谢太傅在寒冷的雪天召集家人，和子侄辈谈论文章的义理。</div><div id="tapHelp" class="taphelp">点汉字查字义，点卡片空白看整句</div></div>
 <div id="grammarRow" class="grammarrow"></div><button id="chooseHighlights" type="button" class="highlight-launch">选择虚线字</button><button id="lessonNotes" type="button" class="mission-launch" hidden>背景与赏析</button><button id="missionLaunch" type="button" class="mission-launch" hidden>🧩 趣味闯关 · 两道小题</button>
 </section>
 <section id="whole" class="whole" hidden><div class="wholehead"><div><span id="wholeLevel"></span><h1 id="wholeTitle"></h1><small id="wholeSource"></small></div><div class="whole-actions"><button id="chooseHighlightsWhole" type="button">选择虚线字</button><button id="hideAll">隐藏译文</button></div></div><div id="riskLegendWhole"></div><div id="wholeBody"></div><button id="lessonNotesWhole" type="button" class="mission-launch" hidden>背景与赏析</button><button id="missionLaunchWhole" type="button" class="mission-launch" hidden>🧩 趣味闯关 · 两道小题</button><div class="wholehint">每个汉字都能点击查义；也可点每句下方的“译文 ▾”按钮查看译文。</div><div class="wenyan-ad" data-wenyan-ad="afterReading" hidden></div></section>
